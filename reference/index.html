@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PN Fashion - Wear Your Style</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Kantumruy Pro (Khmer) & Plus Jakarta Sans + Pacifico (English/Script) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,700&family=Pacifico&family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '"Kantumruy Pro"', 'sans-serif'],
+                        khmer: ['"Kantumruy Pro"', 'sans-serif'],
+                        script: ['"Pacifico"', 'cursive'],
+                    },
+                    colors: {
+                        pn: {
+                            pink: '#F0286B',
+                            pinkDark: '#D81B5A',
+                            pinkLight: '#FCE4EC',
+                            pinkSoft: '#FFF0F5',
+                            dark: '#1E1E1E',
+                            gray: '#71717A',
+                            cardGray: '#F5F6F8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-up {
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .hero-gradient {
+            background: linear-gradient(135deg, #FCE7F1 0%, #FBCFE8 55%, #F9A8D4 100%);
+        }
+        .shipping-gradient {
+            background: linear-gradient(90deg, #F0286B 0%, #FF4D88 100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-200 min-h-screen flex items-center justify-center p-0 sm:p-5 font-sans text-pn-dark antialiased selection:bg-pn-pink selection:text-white">
+
+    <!-- Mobile App Container (Max 430px) -->
+    <div class="relative w-full sm:w-[415px] h-[100dvh] sm:h-[850px] bg-white sm:rounded-[46px] sm:border-[10px] sm:border-zinc-900 shadow-2xl overflow-hidden flex flex-col">
+        
+        <!-- Simulated iOS Status Bar (Visible on Desktop Frame) -->
+        <div class="hidden sm:flex justify-between items-center px-7 pt-3 pb-1.5 bg-white text-[13px] font-bold text-zinc-900 select-none z-30">
+            <span>9:41</span>
+            <div class="w-28 h-6 bg-zinc-900 rounded-full absolute left-1/2 -translate-x-1/2 top-2"></div>
+            <div class="flex items-center gap-1.5">
+                <i data-lucide="signal" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                <i data-lucide="wifi" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                <div class="flex items-center">
+                    <span class="bg-zinc-900 text-white text-[9px] font-extrabold px-1 py-0.2 rounded-[4px] leading-tight">100</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification Pill -->
+        <div id="toast" class="fixed sm:absolute top-16 left-1/2 -translate-x-1/2 z-50 bg-zinc-900/95 backdrop-blur-xs text-white px-4 py-2.5 rounded-full text-xs font-khmer font-medium shadow-xl flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none translate-y-[-10px] whitespace-nowrap">
+            <span class="w-2 h-2 rounded-full bg-pn-pink animate-ping"></span>
+            <span id="toast-message">បានបន្ថែមចូលកន្ត្រក!</span>
+        </div>
+
+        <!-- MAIN SCROLLABLE CONTENT -->
+        <main id="app-content" class="flex-1 overflow-y-auto no-scrollbar pb-24 bg-white relative">
+            <!-- Dynamic Content Injected Here -->
+        </main>
+
+        <!-- PRODUCT DETAIL BOTTOM SHEET MODAL -->
+        <div id="product-modal" onclick="if(event.target===this) closeProductModal()" class="hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-xs flex flex-col justify-end">
+            <div id="product-modal-content" class="bg-white rounded-t-[32px] max-h-[90%] overflow-y-auto no-scrollbar slide-up flex flex-col shadow-2xl">
+                <!-- Product details injected via JS -->
+            </div>
+        </div>
+
+        <!-- CART DRAWER / MODAL -->
+        <div id="cart-modal" onclick="if(event.target===this) closeCartModal()" class="hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-xs flex flex-col justify-end">
+            <div id="cart-modal-content" class="bg-white rounded-t-[32px] h-[88%] flex flex-col slide-up shadow-2xl overflow-hidden">
+                <!-- Cart content injected via JS -->
+            </div>
+        </div>
+
+        <!-- NOTIFICATIONS DRAWER -->
+        <div id="notif-modal" onclick="if(event.target===this) closeNotifModal()" class="hidden absolute inset-0 z-40 bg-black/40 backdrop-blur-xs flex flex-col justify-start pt-16 px-4">
+            <div class="bg-white rounded-3xl p-5 shadow-2xl border border-gray-100 fade-in">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-khmer font-bold text-base text-zinc-900 flex items-center gap-2">
+                        <span class="w-1.5 h-4 bg-pn-pink rounded-full"></span>
+                        ការជូនដំណឹង (2)
+                    </h3>
+                    <button onclick="closeNotifModal()" class="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center text-gray-500">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div class="space-y-3 font-khmer">
+                    <div class="p-3 rounded-2xl bg-pn-pinkSoft border border-pink-100 flex gap-3 items-start">
+                        <div class="w-9 h-9 rounded-full bg-pn-pink text-white flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="tag" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-zinc-900">ប្រូម៉ូសិនពិសេស New Collection!</p>
+                            <p class="text-[11px] text-gray-600 mt-0.5 leading-relaxed">បញ្ចុះតម្លៃរហូតដល់ 20% លើអាវយឺត និងអាវហ៊ូឌីម៉ូដថ្មីៗ។</p>
+                            <span class="text-[10px] text-pn-pink font-semibold mt-1 block">មុននេះ ១០ នាទី</span>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-gray-50 border border-gray-100 flex gap-3 items-start">
+                        <div class="w-9 h-9 rounded-full bg-zinc-900 text-white flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="truck" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-zinc-900">ដឹកជញ្ជូនឥតគិតថ្លៃ!</p>
+                            <p class="text-[11px] text-gray-600 mt-0.5 leading-relaxed">រាល់ការបញ្ជាទិញចាប់ពី $30 ឡើងទៅ នឹងទទួលបានការដឹកជញ្ជូនឥតគិតថ្លៃភ្លាមៗ។</p>
+                            <span class="text-[10px] text-gray-400 font-medium mt-1 block">ថ្ងៃនេះ, 8:30 AM</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FILTER / SORT MODAL -->
+        <div id="filter-modal" onclick="if(event.target===this) closeFilterModal()" class="hidden absolute inset-0 z-40 bg-black/40 backdrop-blur-xs flex flex-col justify-end">
+            <div class="bg-white rounded-t-[30px] p-6 slide-up font-khmer">
+                <div class="flex justify-between items-center mb-5">
+                    <h3 class="text-base font-bold text-zinc-900">តម្រៀប និងច្រោះផលិតផល</h3>
+                    <button onclick="closeFilterModal()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <p class="text-xs font-bold text-gray-700 mb-2.5">តម្រៀបតាមតម្លៃ & ពេញនិយម</p>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button onclick="applySort('popular')" class="sort-btn py-2.5 px-3 rounded-xl text-xs font-semibold border transition ${''}" data-sort="popular">ពេញនិយមបំផុត</button>
+                            <button onclick="applySort('low-high')" class="sort-btn py-2.5 px-3 rounded-xl text-xs font-semibold border transition" data-sort="low-high">តម្លៃ៖ ទាប ទៅ ខ្ពស់</button>
+                            <button onclick="applySort('high-low')" class="sort-btn py-2.5 px-3 rounded-xl text-xs font-semibold border transition" data-sort="high-low">តម្លៃ៖ ខ្ពស់ ទៅ ទាប</button>
+                            <button onclick="applySort('discount')" class="sort-btn py-2.5 px-3 rounded-xl text-xs font-semibold border transition" data-sort="discount">បញ្ចុះតម្លៃច្រើន</button>
+                        </div>
+                    </div>
+                    <button onclick="closeFilterModal()" class="w-full py-3.5 bg-pn-pink text-white rounded-2xl font-bold text-sm shadow-lg shadow-pink-200 mt-2">
+                        យល់ព្រម
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ORDER SUCCESS OVERLAY -->
+        <div id="success-modal" class="hidden absolute inset-0 z-50 bg-white flex flex-col items-center justify-center p-8 text-center fade-in font-khmer">
+            <div class="w-20 h-20 rounded-full bg-pn-pinkLight flex items-center justify-center mb-5 animate-bounce">
+                <i data-lucide="check" class="w-10 h-10 text-pn-pink stroke-[3]"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-zinc-900 mb-2">ការបញ្ជាទិញជោគជ័យ!</h2>
+            <p class="text-xs text-gray-500 mb-6 leading-relaxed max-w-[260px]">
+                សូមអរគុណសម្រាប់ការទិញទំនិញពី <span class="font-bold text-pn-pink">PN Fashion</span>។ យើងនឹងរៀបចំដឹកជញ្ជូនជូនអ្នកយ៉ាងឆាប់រហ័ស។
+            </p>
+            <div class="w-full bg-gray-50 rounded-2xl p-4 mb-7 border border-gray-100 space-y-2 text-xs">
+                <div class="flex justify-between">
+                    <span class="text-gray-500">លេខវិក្កយបត្រ៖</span>
+                    <span id="order-code" class="font-bold text-zinc-900 font-sans">#PN-2026</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">ការទូទាត់៖</span>
+                    <span class="font-semibold text-emerald-600">ទូទាត់ពេលទទួលទំនិញ (COD)</span>
+                </div>
+            </div>
+            <button onclick="closeSuccessModal()" class="w-full py-3.5 bg-pn-pink text-white rounded-2xl font-bold text-sm shadow-lg shadow-pink-200 active:scale-[0.98] transition">
+                បន្តការទិញទំនិញ
+            </button>
+        </div>
+
+        <!-- STICKY BOTTOM NAVIGATION BAR (4 TABS AS IN SCREENSHOT) -->
+        <nav class="absolute bottom-0 inset-x-0 bg-white border-t border-gray-100 px-4 pt-2 pb-4 sm:pb-5 flex justify-around items-center z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.03)]">
+            <button onclick="switchTab('home')" class="nav-btn relative flex flex-col items-center gap-1 w-16 transition" data-tab="home">
+                <span class="nav-indicator absolute -top-2 w-12 h-[3px] bg-pn-pink rounded-full"></span>
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[11px] font-khmer font-semibold">ទំព័រដើម</span>
+            </button>
+            
+            <button onclick="switchTab('categories')" class="nav-btn relative flex flex-col items-center gap-1 w-16 text-zinc-700 transition" data-tab="categories">
+                <span class="nav-indicator hidden absolute -top-2 w-12 h-[3px] bg-pn-pink rounded-full"></span>
+                <i data-lucide="layout-grid" class="w-5 h-5"></i>
+                <span class="text-[11px] font-khmer font-medium">ប្រភេទ</span>
+            </button>
+            
+            <button onclick="switchTab('wishlist')" class="nav-btn relative flex flex-col items-center gap-1 w-16 text-zinc-700 transition" data-tab="wishlist">
+                <span class="nav-indicator hidden absolute -top-2 w-12 h-[3px] bg-pn-pink rounded-full"></span>
+                <div class="relative">
+                    <i data-lucide="heart" class="w-5 h-5"></i>
+                    <span id="wish-badge" class="hidden absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-pn-pink"></span>
+                </div>
+                <span class="text-[11px] font-khmer font-medium">ចំណូលចិត្ត</span>
+            </button>
+            
+            <button onclick="switchTab('account')" class="nav-btn relative flex flex-col items-center gap-1 w-16 text-zinc-700 transition" data-tab="account">
+                <span class="nav-indicator hidden absolute -top-2 w-12 h-[3px] bg-pn-pink rounded-full"></span>
+                <i data-lucide="user" class="w-5 h-5"></i>
+                <span class="text-[11px] font-khmer font-medium">គណនី</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- APP LOGIC -->
+    <script>
+        // --- 1. PRODUCT & CATEGORY DATA ---
+        const categoryItems = [
+            {
+                id: 'tshirt',
+                name: 'អាវយឺត',
+                image: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=250&q=80'
+            },
+            {
+                id: 'hoodie',
+                name: 'អាវហ៊ូឌី',
+                image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=250&q=80'
+            },
+            {
+                id: 'pants',
+                name: 'ខោ',
+                image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=250&q=80'
+            },
+            {
+                id: 'dress',
+                name: 'រ៉ូប',
+                image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=250&q=80'
+            },
+            {
+                id: 'jacket',
+                name: 'អាវក្រៅ',
+                image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=250&q=80'
+            },
+            {
+                id: 'cap',
+                name: 'មួក',
+                image: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=250&q=80'
+            }
+        ];
+
+        const products = [
+            {
+                id: 1,
+                name: "T-Shirt Los Angeles",
+                category: "អាវយឺត",
+                price: 8.00,
+                originalPrice: 10.00,
+                discount: "-20%",
+                rating: 4.8,
+                reviews: 120,
+                image: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=600&q=80",
+                description: "អាវយឺតបោះពុម្ពអក្សរ LOS ANGELES CALIFORNIA សាច់កប្បាសទន់ត្រជាក់ ពាក់ចូលរាងស្អាត បែប Streetwear ទាន់សម័យ។",
+                sizes: ["S", "M", "L", "XL"],
+                colors: [
+                    { name: "ខ្មៅ", hex: "#18181B" },
+                    { name: "ស", hex: "#FFFFFF", border: true },
+                    { name: "ប្រផេះ", hex: "#9CA3AF" }
+                ]
+            },
+            {
+                id: 2,
+                name: "Hoodie Brooklyn",
+                category: "អាវហ៊ូឌី",
+                price: 16.00,
+                originalPrice: 19.00,
+                discount: "-15%",
+                rating: 4.7,
+                reviews: 95,
+                image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=600&q=80",
+                description: "អាវហ៊ូឌី BROOKLYN NEW YORK សាច់ក្រណាត់ក្រាស់ល្មម ទន់ស្រួលពាក់ មានហោប៉ៅខាងមុខ និងមួកពាក់ការពារខ្យល់។",
+                sizes: ["S", "M", "L", "XL"],
+                colors: [
+                    { name: "ប្រផេះស្រាល", hex: "#B8BCC2" },
+                    { name: "ខ្មៅ", hex: "#18181B" },
+                    { name: "សគ្រីម", hex: "#F5F0E6" }
+                ]
+            },
+            {
+                id: 3,
+                name: "ខោជើងវែង Street Cargo",
+                category: "ខោ",
+                price: 14.50,
+                originalPrice: 18.00,
+                discount: "-19%",
+                rating: 4.9,
+                reviews: 84,
+                image: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=600&q=80",
+                description: "ខោជើងវែងម៉ូដថ្មី មានហោប៉ៅចំហៀងស្អាត សាច់ក្រណាត់មិនងាយជ្រួញ ងាយស្រួលពាក់ជាមួយអាវយឺត ឬអាវហ៊ូឌី។",
+                sizes: ["S", "M", "L", "XL"],
+                colors: [
+                    { name: "ទឹកប៊ិចចាស់", hex: "#1E293B" },
+                    { name: "ខ្មៅ", hex: "#18181B" }
+                ]
+            },
+            {
+                id: 4,
+                name: "រ៉ូបផ្កាឈូក Summer Dress",
+                category: "រ៉ូប",
+                price: 18.00,
+                originalPrice: 22.00,
+                discount: "-18%",
+                rating: 4.8,
+                reviews: 67,
+                image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80",
+                description: "រ៉ូបពណ៌ផ្កាឈូកស្រស់ស្អាត រចនាម៉ូដបែបនារីទាន់សម័យ សាច់ក្រណាត់ទន់ស្រាល ពាក់ដើរលេងឬចូលរួមកម្មវិធីផ្សេងៗ។",
+                sizes: ["S", "M", "L"],
+                colors: [
+                    { name: "ផ្កាឈូក", hex: "#F0286B" },
+                    { name: "ស", hex: "#FFFFFF", border: true }
+                ]
+            },
+            {
+                id: 5,
+                name: "អាវក្រៅ Bomber Black",
+                category: "អាវក្រៅ",
+                price: 22.00,
+                originalPrice: 28.00,
+                discount: "-21%",
+                rating: 4.6,
+                reviews: 53,
+                image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=600&q=80",
+                description: "អាវក្រៅ Bomber ពណ៌ខ្មៅរលោង មានរូតមុខរឹងមាំ ផ្តល់ភាពទាក់ទាញ និងសង្ហាគ្រប់កាលៈទេសៈ។",
+                sizes: ["M", "L", "XL"],
+                colors: [
+                    { name: "ខ្មៅ", hex: "#18181B" },
+                    { name: "បៃតងចាស់", hex: "#2D3A30" }
+                ]
+            },
+            {
+                id: 6,
+                name: "មួកកាតឹប Classic Cap",
+                category: "មួក",
+                price: 6.50,
+                originalPrice: 8.00,
+                discount: "-18%",
+                rating: 4.9,
+                reviews: 142,
+                image: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=600&q=80",
+                description: "មួកកាតឹបប៉ាក់អក្សរស្អាត អាចសារ៉េទំហំខាងក្រោយបាន ស័ក្តិសមទាំងបុរស និងនារី។",
+                sizes: ["Free Size"],
+                colors: [
+                    { name: "ខ្មៅ", hex: "#18181B" },
+                    { name: "ស", hex: "#FFFFFF", border: true }
+                ]
+            }
+        ];
+
+        const heroSlides = [
+            {
+                badge: "New",
+                title: "Collection",
+                subtitle: "Trendy • Modern • For You",
+                btnText: "Shop Now",
+                image: "https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                badge: "Hot",
+                title: "Streetwear",
+                subtitle: "Comfort • Style • Everyday",
+                btnText: "Shop Now",
+                image: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                badge: "Sale",
+                title: "Up to 20%",
+                subtitle: "Limited Time • Best Deals",
+                btnText: "Shop Now",
+                image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80"
+            }
+        ];
+
+        // --- 2. APPLICATION STATE ---
+        let state = {
+            activeTab: 'home',
+            selectedCategory: null, // null means show all
+            searchQuery: '',
+            sortBy: 'popular',
+            heroSlideIndex: 0,
+            wishlist: [2],
+            // Default 1 item in cart to match the badge "1" in screenshot
+            cart: [
+                { productId: 1, size: 'L', color: 'ខ្មៅ', quantity: 1 }
+            ],
+            orders: [
+                {
+                    id: '#PN-8941',
+                    date: '២៥ វិច្ឆិកា ២០២៦',
+                    total: 32.00,
+                    status: 'បានដឹកជញ្ជូនរួចរាល់',
+                    itemsCount: 2
+                }
+            ],
+            modalProduct: null,
+            modalSize: 'M',
+            modalColor: '',
+            modalQty: 1
+        };
+
+        // --- 3. HELPERS ---
+        function formatUSD(amount) {
+            return `$${amount.toFixed(2)}`;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-[-10px]');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-[-10px]');
+            }, 2200);
+        }
+
+        function getTotalCartCount() {
+            return state.cart.reduce((sum, item) => sum + item.quantity, 0);
+        }
+
+        function updateBadges() {
+            const count = getTotalCartCount();
+            const headerCartBadge = document.getElementById('header-cart-badge');
+            if (headerCartBadge) {
+                headerCartBadge.textContent = count;
+                headerCartBadge.classList.toggle('hidden', count === 0);
+            }
+
+            const wishBadge = document.getElementById('wish-badge');
+            if (wishBadge) {
+                wishBadge.classList.toggle('hidden', state.wishlist.length === 0);
+            }
+        }
+
+        function getFilteredProducts() {
+            let list = [...products];
+
+            if (state.selectedCategory) {
+                list = list.filter(p => p.category === state.selectedCategory);
+            }
+
+            if (state.searchQuery.trim() !== '') {
+                const q = state.searchQuery.toLowerCase();
+                list = list.filter(p => 
+                    p.name.toLowerCase().includes(q) || 
+                    p.category.toLowerCase().includes(q)
+                );
+            }
+
+            if (state.sortBy === 'low-high') {
+                list.sort((a, b) => a.price - b.price);
+            } else if (state.sortBy === 'high-low') {
+                list.sort((a, b) => b.price - a.price);
+            } else if (state.sortBy === 'discount') {
+                list.sort((a, b) => parseInt(a.discount) - parseInt(b.discount));
+            }
+
+            return list;
+        }
+
+        // --- 4. HEADER COMPONENT (EXACT BRANDING FROM SCREENSHOT) ---
+        function renderBrandHeader() {
+            const cartCount = getTotalCartCount();
+            return `
+                <header class="bg-white px-5 pt-3.5 pb-2.5 sticky top-0 z-20">
+                    <div class="flex justify-between items-center">
+                        <!-- Left: Hanger SVG + PN Fashion Logo -->
+                        <div onclick="resetHome()" class="flex items-center gap-2.5 cursor-pointer select-none">
+                            <!-- Custom Hanger Logo with Pink Bottom Curve -->
+                            <svg width="46" height="34" viewBox="0 0 56 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M28 11C28 8.23858 30.2386 6 33 6C35.7614 6 38 8.23858 38 11C38 13.4 36.2 15.3 33.8 15.8L28 17" stroke="#1E1E1E" stroke-width="2.6" stroke-linecap="round"/>
+                                <path d="M28 17L7.5 29.5C5.6 30.6 6.4 33.5 8.6 33.5H47.4C49.6 33.5 50.4 30.6 48.5 29.5L28 17Z" stroke="#1E1E1E" stroke-width="2.6" stroke-linejoin="round"/>
+                                <!-- Hot Pink Curved Accent Line Inside Hanger -->
+                                <path d="M13 30.2C22 26.8 34 26.8 43 30.2" stroke="#F0286B" stroke-width="2.8" stroke-linecap="round"/>
+                            </svg>
+
+                            <div class="flex flex-col leading-none">
+                                <div class="text-[22px] font-extrabold italic tracking-tight">
+                                    <span class="text-pn-pink">PN</span> <span class="text-pn-dark">Fashion</span>
+                                </div>
+                                <div class="flex items-center gap-1 mt-0.5">
+                                    <span class="text-[10.5px] italic font-medium text-zinc-600">Wear Your Style</span>
+                                    <svg width="26" height="6" viewBox="0 0 28 6" fill="none">
+                                        <path d="M1 4.5C9 1.5 19 1.5 27 3.5" stroke="#F0286B" stroke-width="1.8" stroke-linecap="round"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Notification Bell (2) & Shopping Cart (1) -->
+                        <div class="flex items-center gap-2.5">
+                            <button onclick="openNotifModal()" class="relative w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-50 active:scale-95 transition">
+                                <i data-lucide="bell" class="w-5 h-5 text-zinc-800 stroke-[2]"></i>
+                                <span class="absolute -top-1 -right-1 w-[19px] h-[19px] rounded-full bg-pn-pink text-white text-[10px] font-bold flex items-center justify-center shadow-xs">
+                                    2
+                                </span>
+                            </button>
+
+                            <button onclick="openCartModal()" class="relative w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-50 active:scale-95 transition">
+                                <i data-lucide="shopping-cart" class="w-5 h-5 text-zinc-800 stroke-[2]"></i>
+                                <span id="header-cart-badge" class="${cartCount === 0 ? 'hidden' : ''} absolute -top-1 -right-1 w-[19px] h-[19px] rounded-full bg-pn-pink text-white text-[10px] font-bold flex items-center justify-center shadow-xs">
+                                    ${cartCount}
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </header>
+            `;
+        }
+
+        // --- 5. NAVIGATION & VIEW CONTROLLER ---
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isTarget = btn.dataset.tab === tabName;
+                const indicator = btn.querySelector('.nav-indicator');
+                if (isTarget) {
+                    btn.classList.remove('text-zinc-700');
+                    btn.classList.add('text-pn-pink');
+                    indicator.classList.remove('hidden');
+                } else {
+                    btn.classList.remove('text-pn-pink');
+                    btn.classList.add('text-zinc-700');
+                    indicator.classList.add('hidden');
+                }
+            });
+
+            renderCurrentView();
+        }
+
+        function resetHome() {
+            state.selectedCategory = null;
+            state.searchQuery = '';
+            switchTab('home');
+        }
+
+        function renderCurrentView() {
+            const main = document.getElementById('app-content');
+            main.scrollTop = 0;
+
+            if (state.activeTab === 'home') {
+                renderHomeScreen(main);
+            } else if (state.activeTab === 'categories') {
+                renderCategoriesScreen(main);
+            } else if (state.activeTab === 'wishlist') {
+                renderWishlistScreen(main);
+            } else if (state.activeTab === 'account') {
+                renderAccountScreen(main);
+            }
+
+            lucide.createIcons();
+            updateBadges();
+        }
+
+        // --- 6. HOME SCREEN (EXACT LAYOUT MATCH) ---
+        function renderHomeScreen(container) {
+            const filtered = getFilteredProducts();
+            const slide = heroSlides[state.heroSlideIndex];
+
+            container.innerHTML = `
+                <div class="fade-in">
+                    ${renderBrandHeader()}
+
+                    <div class="px-5 pt-1 pb-6 space-y-5">
+                        <!-- Search & Filter Bar -->
+                        <div class="flex items-center gap-2.5">
+                            <div class="relative flex-1">
+                                <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2 stroke-[2.2]"></i>
+                                <input 
+                                    type="text"
+                                    id="home-search-input"
+                                    value="${state.searchQuery}"
+                                    oninput="handleSearchInput(this.value)"
+                                    placeholder="ស្វែងរកសម្លៀកបំពាក់..."
+                                    class="w-full bg-[#F3F4F6] text-xs font-khmer pl-11 pr-9 py-3 rounded-full text-zinc-800 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-pn-pink/40 focus:bg-white transition"
+                                >
+                                ${state.searchQuery ? `
+                                    <button onclick="handleSearchInput('')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700">
+                                        <i data-lucide="x" class="w-4 h-4"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+                            <button onclick="openFilterModal()" class="w-11 h-11 rounded-full bg-[#F3F4F6] hover:bg-gray-200 flex items-center justify-center shrink-0 active:scale-95 transition">
+                                <i data-lucide="sliders-horizontal" class="w-4 h-4 text-zinc-800 stroke-[2.2]"></i>
+                            </button>
+                        </div>
+
+                        <!-- Hero Promo Banner (New Collection) -->
+                        <div class="relative h-[182px] rounded-[22px] hero-gradient overflow-hidden shadow-xs select-none">
+                            <!-- Decorative Pink Crown & Sparkle Doodles -->
+                            <svg class="absolute top-2.5 right-3 w-8 h-8 text-pn-pink opacity-75" viewBox="0 0 36 36" fill="none">
+                                <path d="M6 25L4 12L13 18L18 9L23 18L32 12L30 25H6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                                <path d="M8 29H28" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <svg class="absolute top-5 left-[42%] w-6 h-6 text-pn-pink" viewBox="0 0 24 24" fill="none">
+                                <path d="M4 12L1 8M10 9L9 3M16 11L20 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                            </svg>
+
+                            <!-- Right Side Fashion Models Image -->
+                            <div class="absolute right-0 bottom-0 top-0 w-[56%] overflow-hidden">
+                                <img src="${slide.image}" 
+                                     alt="New Collection Models" 
+                                     class="w-full h-full object-cover object-top mix-blend-multiply opacity-95 transition-all duration-500">
+                                <div class="absolute inset-0 bg-gradient-to-r from-[#FCE7F1] via-transparent to-transparent"></div>
+                            </div>
+
+                            <!-- Left Side Promo Typography -->
+                            <div class="relative z-10 h-full flex flex-col justify-center pl-5 pr-2 max-w-[62%]">
+                                <span class="font-script text-[32px] leading-none text-pn-pink drop-shadow-2xs -rotate-3">
+                                    ${slide.badge}
+                                </span>
+                                <h2 class="text-[25px] font-extrabold text-zinc-900 leading-tight tracking-tight mt-0.5">
+                                    ${slide.title}
+                                </h2>
+                                <p class="text-[10.5px] font-medium text-zinc-700 mt-1 mb-3">
+                                    ${slide.subtitle}
+                                </p>
+                                <div>
+                                    <button onclick="scrollToProducts()" class="px-4 py-1.5 bg-pn-pink hover:bg-pn-pinkDark text-white text-[11px] font-bold rounded-full inline-flex items-center gap-1.5 shadow-md shadow-pink-300/60 active:scale-95 transition">
+                                        <span>${slide.btnText}</span>
+                                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Carousel Pagination Dots -->
+                            <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5">
+                                ${heroSlides.map((_, idx) => `
+                                    <button onclick="setHeroSlide(${idx})" class="h-1.5 rounded-full transition-all ${
+                                        state.heroSlideIndex === idx ? 'w-3.5 bg-pn-pink' : 'w-1.5 bg-white/80'
+                                    }"></button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Section 1: ប្រភេទផលិតផល (Categories) -->
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-[3.5px] h-4 bg-pn-pink rounded-full"></span>
+                                    <h3 class="text-[15px] font-khmer font-bold text-zinc-900">ប្រភេទផលិតផល</h3>
+                                </div>
+                                <button onclick="switchTab('categories')" class="text-xs font-khmer font-medium text-zinc-600 hover:text-pn-pink flex items-center gap-0.5 transition">
+                                    <span>មើលទាំងអស់</span>
+                                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+
+                            <div class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+                                ${categoryItems.map(cat => {
+                                    const isSelected = state.selectedCategory === cat.name;
+                                    return `
+                                        <button onclick="toggleCategory('${cat.name}')" class="flex flex-col items-center gap-1.5 shrink-0 group">
+                                            <div class="w-[62px] h-[62px] rounded-2xl bg-pn-cardGray p-2 flex items-center justify-center overflow-hidden border-2 transition ${
+                                                isSelected ? 'border-pn-pink bg-pn-pinkSoft' : 'border-transparent group-hover:border-pink-200'
+                                            }">
+                                                <img src="${cat.image}" alt="${cat.name}" class="w-full h-full object-cover rounded-lg mix-blend-multiply group-hover:scale-105 transition">
+                                            </div>
+                                            <span class="text-[11px] font-khmer font-medium ${isSelected ? 'text-pn-pink font-bold' : 'text-zinc-800'}">
+                                                ${cat.name}
+                                            </span>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Section 2: ផលិតផលពេញនិយម (Popular Products) -->
+                        <div id="popular-section">
+                            <div class="flex justify-between items-center mb-3.5">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-[3.5px] h-4 bg-pn-pink rounded-full"></span>
+                                    <h3 class="text-[15px] font-khmer font-bold text-zinc-900">
+                                        ${state.selectedCategory ? state.selectedCategory : 'ផលិតផលពេញនិយម'}
+                                    </h3>
+                                </div>
+                                ${state.selectedCategory ? `
+                                    <button onclick="toggleCategory(null)" class="text-xs font-khmer font-semibold text-pn-pink hover:underline">
+                                        បង្ហាញទាំងអស់
+                                    </button>
+                                ` : `
+                                    <button onclick="switchTab('categories')" class="text-xs font-khmer font-medium text-zinc-600 hover:text-pn-pink flex items-center gap-0.5 transition">
+                                        <span>មើលទាំងអស់</span>
+                                        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                `}
+                            </div>
+
+                            ${filtered.length === 0 ? `
+                                <div class="text-center py-10 bg-gray-50 rounded-2xl border border-gray-100 font-khmer">
+                                    <p class="text-xs text-gray-500 mb-2">មិនមានផលិតផលដែលអ្នកស្វែងរកទេ</p>
+                                    <button onclick="resetHome()" class="text-xs font-bold text-pn-pink underline">បង្ហាញផលិតផលទាំងអស់</button>
+                                </div>
+                            ` : `
+                                <div class="grid grid-cols-2 gap-3.5">
+                                    ${filtered.map(product => renderProductCard(product)).join('')}
+                                </div>
+                            `}
+                        </div>
+
+                        <!-- Free Shipping Promo Banner ($30+) -->
+                        <div class="shipping-gradient rounded-[18px] px-4 py-3.5 text-white flex items-center justify-between gap-2 shadow-md shadow-pink-200/70 relative overflow-hidden">
+                            <div class="flex items-center gap-3 z-10">
+                                <!-- Delivery Truck Icon with Speed Lines -->
+                                <div class="shrink-0">
+                                    <i data-lucide="truck" class="w-9 h-9 text-white stroke-[2]"></i>
+                                </div>
+                                <div class="font-khmer">
+                                    <h4 class="text-[15px] font-bold leading-snug">ដឹកជញ្ជូនឥតគិតថ្លៃ</h4>
+                                    <p class="text-[10.5px] text-white/90">សម្រាប់ការទិញចាប់ពី $30 ឡើងទៅ</p>
+                                </div>
+                            </div>
+
+                            <button onclick="scrollToProducts()" class="z-10 shrink-0 bg-white text-pn-pink hover:bg-pink-50 px-3 py-1.5 rounded-full text-[11px] font-khmer font-bold flex items-center gap-0.5 shadow-xs active:scale-95 transition">
+                                <span>ទិញឥឡូវនេះ</span>
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Reusable Product Card matching screenshot
+        function renderProductCard(product) {
+            const isLiked = state.wishlist.includes(product.id);
+            return `
+                <div class="bg-white rounded-[18px] border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.04)] overflow-hidden flex flex-col group">
+                    <!-- Product Image Box -->
+                    <div onclick="openProductModal(${product.id})" class="relative aspect-square bg-[#F4F5F7] overflow-hidden cursor-pointer">
+                        <img src="${product.image}" 
+                             alt="${product.name}" 
+                             onerror="this.src='https://placehold.co/400x400/F4F5F7/1E1E1E?text=PN+Fashion'"
+                             class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        
+                        <!-- Top-Left Pink Discount Pill -->
+                        <span class="absolute top-2.5 left-2.5 bg-pn-pink text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs">
+                            ${product.discount}
+                        </span>
+
+                        <!-- Top-Right Heart Wishlist Button -->
+                        <button onclick="event.stopPropagation(); toggleWishlist(${product.id})" class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/85 backdrop-blur-xs flex items-center justify-center shadow-2xs active:scale-90 transition">
+                            <i data-lucide="heart" class="w-4 h-4 ${isLiked ? 'fill-pn-pink text-pn-pink' : 'text-zinc-800'}"></i>
+                        </button>
+                    </div>
+
+                    <!-- Product Details -->
+                    <div class="p-3 flex-1 flex flex-col justify-between">
+                        <h4 onclick="openProductModal(${product.id})" class="text-[13px] font-semibold text-zinc-900 line-clamp-1 cursor-pointer hover:text-pn-pink transition">
+                            ${product.name}
+                        </h4>
+
+                        <div class="flex items-end justify-between mt-1.5">
+                            <div>
+                                <div class="flex items-baseline gap-1.5">
+                                    <span class="text-[15px] font-extrabold text-pn-pink">${formatUSD(product.price)}</span>
+                                    <span class="text-[11px] text-gray-400 line-through">${formatUSD(product.originalPrice)}</span>
+                                </div>
+                                <div class="flex items-center gap-1 mt-1">
+                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>
+                                    <span class="text-[11px] font-bold text-zinc-800">${product.rating}</span>
+                                    <span class="text-[10.5px] text-gray-400">(${product.reviews})</span>
+                                </div>
+                            </div>
+
+                            <!-- Solid Hot Pink Circular Cart Button -->
+                            <button onclick="quickAddToCart(${product.id})" class="w-8 h-8 rounded-full bg-pn-pink hover:bg-pn-pinkDark text-white flex items-center justify-center shadow-md shadow-pink-200 active:scale-90 transition" title="ដាក់ចូលកន្ត្រក">
+                                <i data-lucide="shopping-cart" class="w-4 h-4 stroke-[2.2]"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- 7. OTHER TABS (CATEGORIES, WISHLIST, ACCOUNT) ---
+        function renderCategoriesScreen(container) {
+            const filtered = getFilteredProducts();
+            container.innerHTML = `
+                <div class="fade-in">
+                    ${renderBrandHeader()}
+                    <div class="px-5 pt-2 pb-6 space-y-5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-1 h-4 bg-pn-pink rounded-full"></span>
+                            <h2 class="text-base font-khmer font-bold text-zinc-900">ប្រភេទសម្លៀកបំពាក់ទាំងអស់</h2>
+                        </div>
+
+                        <!-- Category Pills -->
+                        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 font-khmer">
+                            <button onclick="toggleCategory(null)" class="px-4 py-2 rounded-full text-xs font-semibold shrink-0 transition ${
+                                state.selectedCategory === null ? 'bg-pn-pink text-white shadow-sm' : 'bg-gray-100 text-zinc-700'
+                            }">ទាំងអស់ (${products.length})</button>
+                            ${categoryItems.map(c => `
+                                <button onclick="toggleCategory('${c.name}')" class="px-4 py-2 rounded-full text-xs font-semibold shrink-0 transition ${
+                                    state.selectedCategory === c.name ? 'bg-pn-pink text-white shadow-sm' : 'bg-gray-100 text-zinc-700'
+                                }">${c.name}</button>
+                            `).join('')}
+                        </div>
+
+                        <!-- Grid -->
+                        <div class="grid grid-cols-2 gap-3.5">
+                            ${filtered.map(p => renderProductCard(p)).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderWishlistScreen(container) {
+            const likedItems = products.filter(p => state.wishlist.includes(p.id));
+            container.innerHTML = `
+                <div class="fade-in">
+                    ${renderBrandHeader()}
+                    <div class="px-5 pt-2 pb-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2">
+                                <span class="w-1 h-4 bg-pn-pink rounded-full"></span>
+                                <h2 class="text-base font-khmer font-bold text-zinc-900">ចំណូលចិត្តរបស់ខ្ញុំ</h2>
+                            </div>
+                            <span class="text-xs font-khmer text-gray-500">${likedItems.length} មុខទំនិញ</span>
+                        </div>
+
+                        ${likedItems.length === 0 ? `
+                            <div class="text-center py-16 bg-gray-50 rounded-3xl border border-gray-100 font-khmer mt-4">
+                                <div class="w-14 h-14 rounded-full bg-pn-pinkLight text-pn-pink flex items-center justify-center mx-auto mb-3">
+                                    <i data-lucide="heart" class="w-6 h-6"></i>
+                                </div>
+                                <h3 class="text-sm font-bold text-zinc-900 mb-1">មិនទាន់មានទំនិញចូលចិត្តទេ</h3>
+                                <p class="text-xs text-gray-500 mb-5 px-6">ចុចលើរូបបេះដូងដើម្បីរក្សាទុកម៉ូដដែលអ្នកស្រឡាញ់</p>
+                                <button onclick="switchTab('home')" class="px-5 py-2.5 bg-pn-pink text-white text-xs font-bold rounded-full shadow-md shadow-pink-200">
+                                    ស្វែងរកម៉ូដសម្លៀកបំពាក់
+                                </button>
+                            </div>
+                        ` : `
+                            <div class="grid grid-cols-2 gap-3.5">
+                                ${likedItems.map(p => renderProductCard(p)).join('')}
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAccountScreen(container) {
+            container.innerHTML = `
+                <div class="fade-in font-khmer">
+                    ${renderBrandHeader()}
+                    <div class="px-5 pt-2 pb-6 space-y-5">
+                        <!-- Profile Card -->
+                        <div class="hero-gradient rounded-3xl p-5 flex items-center gap-4">
+                            <div class="w-16 h-16 rounded-full bg-white border-2 border-pn-pink flex items-center justify-center text-pn-pink font-extrabold text-xl font-sans shadow-sm">
+                                PN
+                            </div>
+                            <div>
+                                <h2 class="text-base font-bold text-zinc-900">សុខ ដារ៉ា (Sok Dara)</h2>
+                                <p class="text-xs text-zinc-700 font-sans mt-0.5">012 888 999</p>
+                                <span class="inline-block mt-1.5 px-2.5 py-0.5 bg-pn-pink text-white text-[10px] font-bold rounded-full">
+                                    PN VIP Member
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Order History -->
+                        <div>
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-1 h-4 bg-pn-pink rounded-full"></span>
+                                <h3 class="text-sm font-bold text-zinc-900">ប្រវត្តិការបញ្ជាទិញ</h3>
+                            </div>
+                            <div class="space-y-2.5">
+                                ${state.orders.map(o => `
+                                    <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-2xs">
+                                        <div class="flex justify-between items-center mb-1.5">
+                                            <span class="text-xs font-bold font-sans text-zinc-900">${o.id}</span>
+                                            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-pink-50 text-pn-pink">${o.status}</span>
+                                        </div>
+                                        <div class="flex justify-between items-center text-xs text-gray-500">
+                                            <span>${o.date} • ${o.itemsCount} មុខ</span>
+                                            <span class="text-sm font-extrabold font-sans text-zinc-900">${formatUSD(o.total)}</span>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Settings List -->
+                        <div class="bg-gray-50 rounded-2xl divide-y divide-gray-100 overflow-hidden border border-gray-100">
+                            <button onclick="openCartModal()" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-gray-100/70 transition">
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="shopping-bag" class="w-4 h-4 text-pn-pink"></i>
+                                    <span class="text-xs font-semibold text-zinc-800">កន្ត្រកទំនិញរបស់ខ្ញុំ (${getTotalCartCount()})</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                            </button>
+                            <button onclick="showToast('ទីតាំង៖ រាជធានីភ្នំពេញ')" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-gray-100/70 transition">
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="map-pin" class="w-4 h-4 text-pn-pink"></i>
+                                    <span class="text-xs font-semibold text-zinc-800">អាសយដ្ឋានដឹកជញ្ជូន</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                            </button>
+                            <button onclick="showToast('ទំនាក់ទំនង PN Fashion: 012 888 999')" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-gray-100/70 transition">
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="headphones" class="w-4 h-4 text-pn-pink"></i>
+                                    <span class="text-xs font-semibold text-zinc-800">សេវាបម្រើអតិថិជន</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- 8. INTERACTIONS & MODALS ---
+        function handleSearchInput(val) {
+            state.searchQuery = val;
+            renderHomeScreen(document.getElementById('app-content'));
+            lucide.createIcons();
+            const input = document.getElementById('home-search-input');
+            if (input) {
+                input.focus();
+                input.setSelectionRange(val.length, val.length);
+            }
+        }
+
+        function toggleCategory(catName) {
+            if (state.selectedCategory === catName) {
+                state.selectedCategory = null;
+            } else {
+                state.selectedCategory = catName;
+            }
+            renderCurrentView();
+        }
+
+        function setHeroSlide(idx) {
+            state.heroSlideIndex = idx;
+            renderHomeScreen(document.getElementById('app-content'));
+            lucide.createIcons();
+        }
+
+        function scrollToProducts() {
+            const el = document.getElementById('popular-section');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function toggleWishlist(id) {
+            const idx = state.wishlist.indexOf(id);
+            if (idx > -1) {
+                state.wishlist.splice(idx, 1);
+                showToast("បានដកចេញពីចំណូលចិត្ត");
+            } else {
+                state.wishlist.push(id);
+                showToast("បានរក្សាទុកក្នុងចំណូលចិត្ត ♥");
+            }
+            updateBadges();
+            renderCurrentView();
+        }
+
+        function quickAddToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const defaultSize = product.sizes.includes('L') ? 'L' : product.sizes[0];
+            const defaultColor = product.colors[0].name;
+
+            const existing = state.cart.find(i => i.productId === productId && i.size === defaultSize && i.color === defaultColor);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                state.cart.push({ productId, size: defaultSize, color: defaultColor, quantity: 1 });
+            }
+
+            updateBadges();
+            showToast(`បានដាក់ "${product.name}" ចូលកន្ត្រក!`);
+        }
+
+        // Product Detail Bottom Sheet
+        function openProductModal(productId) {
+            const p = products.find(item => item.id === productId);
+            if (!p) return;
+
+            state.modalProduct = p;
+            state.modalSize = p.sizes.includes('M') ? 'M' : p.sizes[0];
+            state.modalColor = p.colors[0].name;
+            state.modalQty = 1;
+
+            renderProductModalContent();
+            document.getElementById('product-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function renderProductModalContent() {
+            const p = state.modalProduct;
+            const isLiked = state.wishlist.includes(p.id);
+            const container = document.getElementById('product-modal-content');
+
+            container.innerHTML = `
+                <div class="relative">
+                    <div class="relative h-72 bg-[#F4F5F7]">
+                        <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover">
+                        <button onclick="closeProductModal()" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center shadow-sm">
+                            <i data-lucide="chevron-down" class="w-5 h-5 text-zinc-900"></i>
+                        </button>
+                        <button onclick="toggleWishlist(${p.id}); renderProductModalContent(); lucide.createIcons();" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center shadow-sm">
+                            <i data-lucide="heart" class="w-4 h-4 ${isLiked ? 'fill-pn-pink text-pn-pink' : 'text-zinc-800'}"></i>
+                        </button>
+                        <span class="absolute bottom-3 left-4 bg-pn-pink text-white text-xs font-bold px-3 py-1 rounded-full">
+                            ${p.discount} OFF
+                        </span>
+                    </div>
+
+                    <div class="p-5 space-y-4">
+                        <div class="flex justify-between items-start gap-3">
+                            <div>
+                                <span class="text-[11px] font-khmer font-semibold text-pn-pink bg-pn-pinkSoft px-2.5 py-0.5 rounded-full">${p.category}</span>
+                                <h2 class="text-lg font-bold text-zinc-900 mt-1.5">${p.name}</h2>
+                                <div class="flex items-center gap-1 mt-1">
+                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>
+                                    <span class="text-xs font-bold text-zinc-800">${p.rating}</span>
+                                    <span class="text-xs text-gray-400">(${p.reviews} ការវាយតម្លៃ)</span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xl font-extrabold text-pn-pink block">${formatUSD(p.price)}</span>
+                                <span class="text-xs text-gray-400 line-through">${formatUSD(p.originalPrice)}</span>
+                            </div>
+                        </div>
+
+                        <p class="text-xs font-khmer text-gray-600 leading-relaxed">
+                            ${p.description}
+                        </p>
+
+                        <!-- Color Swatches -->
+                        <div>
+                            <span class="text-xs font-khmer font-bold text-zinc-800 block mb-2">ជ្រើសរើសពណ៌៖ <span class="text-pn-pink">${state.modalColor}</span></span>
+                            <div class="flex gap-2.5">
+                                ${p.colors.map(c => `
+                                    <button onclick="state.modalColor='${c.name}'; renderProductModalContent(); lucide.createIcons();" 
+                                        class="w-7 h-7 rounded-full transition ${state.modalColor === c.name ? 'ring-2 ring-offset-2 ring-pn-pink' : ''}"
+                                        style="background-color:${c.hex}; ${c.border ? 'border:1px solid #D4D4D8;' : ''}">
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Size Selector -->
+                        <div>
+                            <span class="text-xs font-khmer font-bold text-zinc-800 block mb-2">ជ្រើសរើសទំហំ (Size)៖</span>
+                            <div class="flex gap-2">
+                                ${p.sizes.map(s => `
+                                    <button onclick="state.modalSize='${s}'; renderProductModalContent(); lucide.createIcons();"
+                                        class="px-4 py-2 rounded-xl text-xs font-bold border transition ${
+                                            state.modalSize === s ? 'bg-pn-pink text-white border-pn-pink shadow-xs' : 'bg-white text-zinc-700 border-gray-200'
+                                        }">
+                                        ${s}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Quantity & Add Button -->
+                        <div class="pt-2 flex items-center gap-3">
+                            <div class="flex items-center gap-3 bg-gray-100 rounded-2xl px-3.5 py-2.5">
+                                <button onclick="if(state.modalQty>1){state.modalQty--; renderProductModalContent(); lucide.createIcons();}" class="text-zinc-700 font-bold">
+                                    <i data-lucide="minus" class="w-4 h-4"></i>
+                                </button>
+                                <span class="text-sm font-extrabold w-4 text-center">${state.modalQty}</span>
+                                <button onclick="state.modalQty++; renderProductModalContent(); lucide.createIcons();" class="text-pn-pink font-bold">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <button onclick="confirmAddToCart()" class="flex-1 py-3.5 bg-pn-pink hover:bg-pn-pinkDark text-white rounded-2xl font-khmer font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-pink-200 active:scale-[0.98] transition">
+                                <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                                <span>បន្ថែមចូលកន្ត្រក • ${formatUSD(p.price * state.modalQty)}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function confirmAddToCart() {
+            const p = state.modalProduct;
+            const existing = state.cart.find(i => i.productId === p.id && i.size === state.modalSize && i.color === state.modalColor);
+            if (existing) {
+                existing.quantity += state.modalQty;
+            } else {
+                state.cart.push({
+                    productId: p.id,
+                    size: state.modalSize,
+                    color: state.modalColor,
+                    quantity: state.modalQty
+                });
+            }
+            closeProductModal();
+            updateBadges();
+            showToast("បានបន្ថែមចូលកន្ត្រកដោយជោគជ័យ!");
+        }
+
+        function closeProductModal() {
+            document.getElementById('product-modal').classList.add('hidden');
+        }
+
+        // Shopping Cart Drawer
+        function openCartModal() {
+            renderCartDrawerContent();
+            document.getElementById('cart-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeCartModal() {
+            document.getElementById('cart-modal').classList.add('hidden');
+        }
+
+        function renderCartDrawerContent() {
+            const container = document.getElementById('cart-modal-content');
+            let subtotal = 0;
+
+            const items = state.cart.map((item, idx) => {
+                const product = products.find(p => p.id === item.productId);
+                const lineTotal = product.price * item.quantity;
+                subtotal += lineTotal;
+                return { ...item, product, idx, lineTotal };
+            });
+
+            // Matches the $30 Free Shipping banner in the screenshot!
+            const isFreeShipping = subtotal >= 30 || subtotal === 0;
+            const shippingFee = isFreeShipping ? 0 : 2.00;
+            const total = subtotal + shippingFee;
+            const amountNeededForFreeShip = Math.max(0, 30 - subtotal);
+
+            container.innerHTML = `
+                <!-- Drawer Header -->
+                <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center font-khmer">
+                    <div class="flex items-center gap-2">
+                        <span class="w-1.5 h-4 bg-pn-pink rounded-full"></span>
+                        <h3 class="text-base font-bold text-zinc-900">កន្ត្រកទំនិញ (${getTotalCartCount()})</h3>
+                    </div>
+                    <button onclick="closeCartModal()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-zinc-600">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Free Shipping Progress Bar -->
+                ${subtotal > 0 ? `
+                    <div class="bg-pn-pinkSoft px-5 py-2.5 text-xs font-khmer flex items-center gap-2 text-pn-pinkDark">
+                        <i data-lucide="truck" class="w-4 h-4 text-pn-pink shrink-0"></i>
+                        <span>
+                            ${isFreeShipping 
+                                ? 'អបអរសាទរ! អ្នកទទួលបានការដឹកជញ្ជូនឥតគិតថ្លៃ!' 
+                                : `ទិញបន្ថែម <strong class="font-sans">${formatUSD(amountNeededForFreeShip)}</strong> ទៀតដើម្បីទទួលបានដឹកជញ្ជូនឥតគិតថ្លៃ!`
+                            }
+                        </span>
+                    </div>
+                ` : ''}
+
+                <!-- Cart Items Body -->
+                <div class="flex-1 overflow-y-auto no-scrollbar p-5 space-y-3">
+                    ${items.length === 0 ? `
+                        <div class="text-center py-16 font-khmer">
+                            <div class="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center mx-auto mb-3 text-gray-300">
+                                <i data-lucide="shopping-cart" class="w-7 h-7"></i>
+                            </div>
+                            <p class="text-sm font-bold text-zinc-800 mb-1">កន្ត្រកទំនិញនៅទំនេរ</p>
+                            <p class="text-xs text-gray-400 mb-5">សូមជ្រើសរើសម៉ូដសម្លៀកបំពាក់ដែលអ្នកពេញចិត្ត</p>
+                            <button onclick="closeCartModal()" class="px-5 py-2.5 bg-pn-pink text-white text-xs font-bold rounded-full">
+                                ទៅទិញទំនិញ
+                            </button>
+                        </div>
+                    ` : items.map(item => `
+                        <div class="bg-white p-3 rounded-2xl border border-gray-100 shadow-2xs flex gap-3 items-center">
+                            <img src="${item.product.image}" class="w-16 h-16 rounded-xl object-cover bg-gray-100">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex justify-between items-start">
+                                    <h4 class="text-xs font-bold text-zinc-900 truncate">${item.product.name}</h4>
+                                    <button onclick="removeCartItem(${item.idx})" class="text-gray-400 hover:text-pn-pink">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                                <p class="text-[11px] font-khmer text-gray-500 mt-0.5">ទំហំ: <b>${item.size}</b> • ពណ៌: <b>${item.color}</b></p>
+                                <div class="flex justify-between items-center mt-2">
+                                    <span class="text-sm font-extrabold text-pn-pink">${formatUSD(item.lineTotal)}</span>
+                                    <div class="flex items-center gap-2 bg-gray-100 rounded-full px-2 py-0.5">
+                                        <button onclick="changeCartQty(${item.idx}, -1)" class="w-5 h-5 rounded-full bg-white flex items-center justify-center text-xs font-bold shadow-2xs">-</button>
+                                        <span class="text-xs font-bold w-3 text-center">${item.quantity}</span>
+                                        <button onclick="changeCartQty(${item.idx}, 1)" class="w-5 h-5 rounded-full bg-pn-pink text-white flex items-center justify-center text-xs font-bold">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <!-- Summary & Checkout Footer -->
+                ${items.length > 0 ? `
+                    <div class="p-5 border-t border-gray-100 bg-gray-50/70 space-y-3 font-khmer">
+                        <div class="space-y-1.5 text-xs">
+                            <div class="flex justify-between text-gray-500">
+                                <span>តម្លៃទំនិញសរុប</span>
+                                <span class="font-bold font-sans text-zinc-800">${formatUSD(subtotal)}</span>
+                            </div>
+                            <div class="flex justify-between text-gray-500">
+                                <span>សេវាដឹកជញ្ជូន</span>
+                                <span class="font-bold font-sans ${isFreeShipping ? 'text-emerald-600' : 'text-zinc-800'}">
+                                    ${isFreeShipping ? 'ឥតគិតថ្លៃ ($0.00)' : formatUSD(shippingFee)}
+                                </span>
+                            </div>
+                            <div class="flex justify-between items-center pt-2 border-t border-gray-200">
+                                <span class="text-sm font-bold text-zinc-900">ទឹកប្រាក់សរុប</span>
+                                <span class="text-lg font-extrabold font-sans text-pn-pink">${formatUSD(total)}</span>
+                            </div>
+                        </div>
+
+                        <button onclick="checkoutOrder(${total})" class="w-full py-3.5 bg-pn-pink hover:bg-pn-pinkDark text-white rounded-2xl font-bold text-sm shadow-lg shadow-pink-200 flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                            <span>បញ្ជាទិញឥឡូវនេះ</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        function changeCartQty(idx, delta) {
+            state.cart[idx].quantity += delta;
+            if (state.cart[idx].quantity <= 0) {
+                state.cart.splice(idx, 1);
+            }
+            updateBadges();
+            renderCartDrawerContent();
+            lucide.createIcons();
+        }
+
+        function removeCartItem(idx) {
+            state.cart.splice(idx, 1);
+            updateBadges();
+            renderCartDrawerContent();
+            lucide.createIcons();
+        }
+
+        function checkoutOrder(total) {
+            const code = '#PN-' + Math.floor(1000 + Math.random() * 9000);
+            state.orders.unshift({
+                id: code,
+                date: 'ថ្ងៃនេះ',
+                total: total,
+                status: 'កំពុងរៀបចំដឹកជញ្ជូន',
+                itemsCount: getTotalCartCount()
+            });
+            state.cart = [];
+            updateBadges();
+            closeCartModal();
+
+            document.getElementById('order-code').textContent = code;
+            document.getElementById('success-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('success-modal').classList.add('hidden');
+            switchTab('home');
+        }
+
+        // Notification & Filter Modals
+        function openNotifModal() {
+            document.getElementById('notif-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+        function closeNotifModal() {
+            document.getElementById('notif-modal').classList.add('hidden');
+        }
+
+        function openFilterModal() {
+            document.querySelectorAll('.sort-btn').forEach(btn => {
+                if (btn.dataset.sort === state.sortBy) {
+                    btn.classList.add('bg-pn-pink', 'text-white', 'border-pn-pink');
+                    btn.classList.remove('bg-white', 'text-zinc-700', 'border-gray-200');
+                } else {
+                    btn.classList.remove('bg-pn-pink', 'text-white', 'border-pn-pink');
+                    btn.classList.add('bg-white', 'text-zinc-700', 'border-gray-200');
+                }
+            });
+            document.getElementById('filter-modal').classList.remove('hidden');
+        }
+        function closeFilterModal() {
+            document.getElementById('filter-modal').classList.add('hidden');
+        }
+        function applySort(sortKey) {
+            state.sortBy = sortKey;
+            openFilterModal();
+            renderCurrentView();
+        }
+
+        // --- INIT ---
+        window.onload = () => {
+            switchTab('home');
+        };
+    </script>
+</body>
+</html>
