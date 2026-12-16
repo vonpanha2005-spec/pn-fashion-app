@@ -18,4 +18,5 @@ workflows:
           cp -r build/ios/iphoneos/Runner.app Payload/
           zip -r PN-Fashion.ipa Payload
     artifacts:
+      - PN-Fashion.ipa
       - pnapp/PN-Fashion.ipa
