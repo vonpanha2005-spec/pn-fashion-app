@@ -17,6 +17,9 @@ class AdminDashboardScreen extends StatefulWidget {
 class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
+  int? _selectedCategoryId; // null = All Categories
+  String _productSearch = '';
+  final TextEditingController _productSearchCtrl = TextEditingController();
 
   @override
   void initState() {
@@ -27,6 +30,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
   @override
   void dispose() {
     _tabController.dispose();
+    _productSearchCtrl.dispose();
     super.dispose();
   }
 
@@ -185,6 +189,19 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
 
   // ==================== 1. PRODUCTS TAB ====================
   Widget _buildProductsTab(PnStore s, bool isDesktop) {
+    final validSelectedCatId =
+        (_selectedCategoryId != null && s.categories.any((c) => c.id == _selectedCategoryId))
+            ? _selectedCategoryId
+            : null;
+    final query = _productSearch.trim().toLowerCase();
+    final filteredProducts = s.products.where((p) {
+      final matchesCat = validSelectedCatId == null || p.categoryId == validSelectedCatId;
+      final matchesQuery = query.isEmpty ||
+          p.name.toLowerCase().contains(query) ||
+          p.categoryName.toLowerCase().contains(query);
+      return matchesCat && matchesQuery;
+    }).toList();
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
@@ -195,7 +212,175 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           onPressed: () => _openProductDialog(),
         ),
         const SizedBox(height: 12),
-        ...s.products.map((p) {
+        // Search + Category Dropdown Filter Bar
+        Row(
+          children: [
+            Expanded(
+              flex: 5,
+              child: Container(
+                height: 44,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: PnColors.borderGray),
+                ),
+                child: TextField(
+                  controller: _productSearchCtrl,
+                  onChanged: (v) => setState(() => _productSearch = v),
+                  style: const TextStyle(fontSize: 13.5),
+                  decoration: InputDecoration(
+                    hintText: 'Search products...',
+                    hintStyle: const TextStyle(fontSize: 13, color: PnColors.muted),
+                    prefixIcon: const Icon(Icons.search_rounded, size: 19, color: PnColors.muted),
+                    suffixIcon: _productSearch.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.close_rounded, size: 17, color: PnColors.muted),
+                            onPressed: () {
+                              _productSearchCtrl.clear();
+                              setState(() => _productSearch = '');
+                            },
+                          )
+                        : null,
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 11),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              flex: 4,
+              child: Container(
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: validSelectedCatId != null ? PnColors.pinkVibrant : PnColors.borderGray,
+                  ),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<int?>(
+                    value: validSelectedCatId,
+                    isExpanded: true,
+                    icon: const Icon(Icons.keyboard_arrow_down_rounded, color: PnColors.dark, size: 20),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: PnColors.dark,
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                    items: [
+                      DropdownMenuItem<int?>(
+                        value: null,
+                        child: Text(
+                          'All (${s.products.length})',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      ...s.categories.map((c) {
+                        final count = s.productCountForCategory(c.id);
+                        return DropdownMenuItem<int?>(
+                          value: c.id,
+                          child: Text(
+                            '${c.name} ($count)',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        );
+                      }),
+                    ],
+                    onChanged: (val) => setState(() => _selectedCategoryId = val),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        // Quick Category Filter Pills
+        SizedBox(
+          height: 34,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text(
+                    'All (${s.products.length})',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: validSelectedCatId == null ? Colors.white : PnColors.dark,
+                    ),
+                  ),
+                  selected: validSelectedCatId == null,
+                  selectedColor: PnColors.pinkVibrant,
+                  backgroundColor: Colors.white,
+                  side: BorderSide(
+                    color: validSelectedCatId == null ? PnColors.pinkVibrant : PnColors.borderGray,
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  onSelected: (_) => setState(() => _selectedCategoryId = null),
+                ),
+              ),
+              ...s.categories.map((c) {
+                final selected = validSelectedCatId == c.id;
+                final count = s.productCountForCategory(c.id);
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(
+                      '${c.name} ($count)',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: selected ? Colors.white : PnColors.dark,
+                      ),
+                    ),
+                    selected: selected,
+                    selectedColor: PnColors.pinkVibrant,
+                    backgroundColor: Colors.white,
+                    side: BorderSide(
+                      color: selected ? PnColors.pinkVibrant : PnColors.borderGray,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    onSelected: (_) => setState(() => _selectedCategoryId = selected ? null : c.id),
+                  ),
+                );
+              }),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          'Showing ${filteredProducts.length} of ${s.products.length} products',
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: PnColors.muted),
+        ),
+        const SizedBox(height: 8),
+        if (filteredProducts.isEmpty)
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: PnColors.borderGray),
+            ),
+            child: const Column(
+              children: [
+                Icon(Icons.inventory_2_outlined, size: 38, color: PnColors.muted),
+                SizedBox(height: 8),
+                Text(
+                  'No products found in this category',
+                  style: TextStyle(fontWeight: FontWeight.w700, color: PnColors.dark),
+                ),
+              ],
+            ),
+          ),
+        ...filteredProducts.map((p) {
           return Container(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(12),

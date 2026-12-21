@@ -186,8 +186,26 @@ public class DataSeeder implements CommandLineRunner {
             "19.00", "25.00", 24, 4.8, 47, "assets/images/prod_crossbody_bag.jpg",
             "One Size", "Black:#18181B,Cream:#F5F0E6", true
         );
+        Product p22 = createProduct(
+            hoodies, "Shadow Oversized Hoodie",
+            "Heavyweight matte-black streetwear pullover hoodie with dropped shoulders and cozy fleece lining.",
+            "18.50", "23.00", 20, 4.9, 112, "assets/images/prod_black_hoodie.jpg",
+            "S,M,L,XL,XXL", "Black:#18181B,Charcoal:#374151", true
+        );
+        Product p23 = createProduct(
+            pants, "Olive Street Cargo Pants",
+            "Relaxed-fit olive green utility cargo pants with multi-pocket styling and adjustable cuffs.",
+            "17.00", "22.00", 23, 4.9, 93, "assets/images/prod_cargo_pants.jpg",
+            "S,M,L,XL,XXL", "Olive:#4B553B,Black:#18181B", true
+        );
+        Product p24 = createProduct(
+            watches, "Executive Leather Strap Watch",
+            "Slim minimalist quartz wristwatch with scratch-resistant glass and genuine leather band.",
+            "29.00", "38.00", 24, 4.9, 72, "assets/images/prod_watch.jpg",
+            "One Size", "Rose Gold:#E11D48,Silver:#9CA3AF", true
+        );
 
-        productRepository.saveAll(List.of(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21));
+        productRepository.saveAll(List.of(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21, p22, p23, p24));
 
         User defaultUser = userRepository.save(new User(
             "Von Panha",
