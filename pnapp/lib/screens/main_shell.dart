@@ -531,36 +531,76 @@ class _HomeTabState extends State<_HomeTab> {
                                             Container(
                                               decoration: BoxDecoration(
                                                 gradient: LinearGradient(
-                                                  begin: Alignment.bottomCenter,
-                                                  end: Alignment.topCenter,
+                                                  begin: Alignment.centerLeft,
+                                                  end: Alignment.centerRight,
                                                   colors: [
-                                                    Colors.black.withValues(alpha: 0.65),
+                                                    Colors.black.withValues(alpha: 0.72),
+                                                    Colors.black.withValues(alpha: 0.32),
                                                     Colors.transparent,
                                                   ],
+                                                  stops: const [0.0, 0.55, 1.0],
                                                 ),
                                               ),
-                                              padding: const EdgeInsets.fromLTRB(18, 16, 18, 56),
-                                              alignment: Alignment.bottomLeft,
+                                              padding: EdgeInsets.fromLTRB(
+                                                isDesktop ? 32 : 18,
+                                                16,
+                                                isDesktop ? 160 : 90,
+                                                isDesktop ? 82 : 66,
+                                              ),
+                                              alignment: Alignment.centerLeft,
                                               child: Column(
                                                 mainAxisSize: MainAxisSize.min,
                                                 crossAxisAlignment: CrossAxisAlignment.start,
                                                 children: [
+                                                  if (b.tag.isNotEmpty) ...[
+                                                    Container(
+                                                      padding: const EdgeInsets.symmetric(
+                                                        horizontal: 9,
+                                                        vertical: 3,
+                                                      ),
+                                                      decoration: BoxDecoration(
+                                                        color: PnColors.pinkVibrant.withValues(alpha: 0.9),
+                                                        borderRadius: BorderRadius.circular(12),
+                                                      ),
+                                                      child: Text(
+                                                        b.tag,
+                                                        style: const TextStyle(
+                                                          color: Colors.white,
+                                                          fontSize: 9.5,
+                                                          fontWeight: FontWeight.w800,
+                                                          letterSpacing: 0.6,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 6),
+                                                  ],
                                                   Text(
                                                     b.title,
-                                                    style: const TextStyle(
+                                                    maxLines: 2,
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: TextStyle(
                                                       color: Colors.white,
-                                                      fontSize: 22,
+                                                      fontSize: isDesktop ? 28 : 21,
                                                       fontWeight: FontWeight.w900,
-                                                      height: 1.1,
+                                                      height: 1.08,
+                                                      shadows: const [
+                                                        Shadow(
+                                                          color: Colors.black45,
+                                                          blurRadius: 8,
+                                                        ),
+                                                      ],
                                                     ),
                                                   ),
                                                   if (b.subtitle.isNotEmpty) ...[
                                                     const SizedBox(height: 4),
                                                     Text(
                                                       b.subtitle,
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow.ellipsis,
                                                       style: TextStyle(
-                                                        color: Colors.white.withValues(alpha: 0.9),
-                                                        fontSize: 12.5,
+                                                        color: Colors.white.withValues(alpha: 0.92),
+                                                        fontSize: isDesktop ? 14 : 12,
+                                                        fontWeight: FontWeight.w600,
                                                       ),
                                                     ),
                                                   ],

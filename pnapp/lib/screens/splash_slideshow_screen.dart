@@ -27,24 +27,24 @@ class _SplashSlideshowScreenState extends State<SplashSlideshowScreen>
   static const _defaultSlides = [
     SlideBannerModel(
       id: 1,
-      tag: 'NEW COLLECTION 2026',
-      title: 'Streetwear That\nSpeaks Your Style',
-      subtitle: 'Discover T-shirts, hoodies, dresses & everyday essentials.',
-      imageAsset: 'assets/images/prod_la.png',
+      tag: 'PN-FASHION • 2026',
+      title: 'Wear Your Style\nEvery Single Day',
+      subtitle: 'Trendy streetwear, oversized tees & fresh outfits made for you.',
+      imageAsset: 'assets/images/intro_slide_1.jpg',
     ),
     SlideBannerModel(
       id: 2,
       tag: 'HOT DEALS • UP TO 25% OFF',
-      title: 'Fresh Looks,\nStudent-Friendly Prices',
-      subtitle: 'Save your favorite styles and enjoy free shipping from \$30.',
-      imageAsset: 'assets/images/prod_brooklyn.png',
+      title: 'Curated Fits &\nEveryday Essentials',
+      subtitle: 'Mix hoodies, sneakers, watches & shades with free shipping from \$30.',
+      imageAsset: 'assets/images/intro_slide_2.jpg',
     ),
     SlideBannerModel(
       id: 3,
-      tag: 'FAST CHECKOUT',
-      title: 'Pay Easily With\nABA, Wing & COD',
-      subtitle: 'Track every order live from checkout right to your door.',
-      imageAsset: 'assets/images/cat_dress.png',
+      tag: 'FAST & EASY SHOPPING',
+      title: 'Pay Smoothly,\nDelivered to You',
+      subtitle: 'Checkout easily with ABA, Wing or COD and track every order live.',
+      imageAsset: 'assets/images/intro_slide_3.jpg',
     ),
   ];
 
@@ -158,24 +158,34 @@ class _SplashSlideshowScreenState extends State<SplashSlideshowScreen>
                     key: ValueKey<int>(_slideIndex),
                     children: [
                       Container(
-                        width: 220,
-                        height: 220,
-                        padding: const EdgeInsets.all(22),
+                        width: 248,
+                        height: 248,
+                        padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: accentBg,
+                          color: Colors.white,
                           shape: BoxShape.circle,
+                          border: Border.all(
+                            color: PnColors.pinkVibrant.withValues(alpha: 0.28),
+                            width: 3,
+                          ),
                           boxShadow: [
                             BoxShadow(
-                              color: PnColors.pinkVibrant.withValues(alpha: 0.14),
-                              blurRadius: 30,
-                              offset: const Offset(0, 12),
+                              color: PnColors.pinkVibrant.withValues(alpha: 0.2),
+                              blurRadius: 32,
+                              offset: const Offset(0, 14),
                             ),
                           ],
                         ),
-                        child: ClipOval(
-                          child: PnAssetImage(
-                            path: slide.imageAsset,
-                            fit: BoxFit.cover,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: accentBg,
+                            shape: BoxShape.circle,
+                          ),
+                          child: ClipOval(
+                            child: PnAssetImage(
+                              path: slide.imageAsset,
+                              fit: BoxFit.cover,
+                            ),
                           ),
                         ),
                       ),
