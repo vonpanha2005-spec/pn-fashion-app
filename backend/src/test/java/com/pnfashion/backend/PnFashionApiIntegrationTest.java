@@ -24,12 +24,12 @@ class PnFashionApiIntegrationTest {
     void categoriesAndProductsSeededAndFilterable() throws Exception {
         mockMvc.perform(get("/api/categories"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$", hasSize(12)))
+            .andExpect(jsonPath("$", hasSize(18)))
             .andExpect(jsonPath("$[0].nameKh", is("T-Shirts")));
 
         mockMvc.perform(get("/api/products"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$", hasSize(greaterThanOrEqualTo(21))))
+            .andExpect(jsonPath("$", hasSize(greaterThanOrEqualTo(30))))
             .andExpect(jsonPath("$[0].name", is("T-Shirt Los Angeles")))
             .andExpect(jsonPath("$[0].price", is(8.0)));
 

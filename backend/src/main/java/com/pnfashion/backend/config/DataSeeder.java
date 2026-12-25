@@ -58,6 +58,12 @@ public class DataSeeder implements CommandLineRunner {
         Category sweaters = categoryRepository.save(new Category("Sweaters", "assets/images/prod_sweater.jpg"));
         Category glasses = categoryRepository.save(new Category("Glasses", "assets/images/prod_sunglasses.jpg"));
         Category watches = categoryRepository.save(new Category("Watches", "assets/images/prod_watch.jpg"));
+        Category shirts = categoryRepository.save(new Category("Shirts", "assets/images/prod_shirt.jpg"));
+        Category skirts = categoryRepository.save(new Category("Skirts", "assets/images/prod_skirt.jpg"));
+        Category activewear = categoryRepository.save(new Category("Activewear", "assets/images/prod_activewear.jpg"));
+        Category jewelry = categoryRepository.save(new Category("Jewelry", "assets/images/prod_jewelry.jpg"));
+        Category belts = categoryRepository.save(new Category("Belts", "assets/images/prod_belt.jpg"));
+        Category socks = categoryRepository.save(new Category("Socks", "assets/images/prod_socks.jpg"));
 
         Product p1 = createProduct(
             tshirts, "T-Shirt Los Angeles",
@@ -204,8 +210,44 @@ public class DataSeeder implements CommandLineRunner {
             "29.00", "38.00", 24, 4.9, 72, "assets/images/prod_watch.jpg",
             "One Size", "Rose Gold:#E11D48,Silver:#9CA3AF", true
         );
+        Product p25 = createProduct(
+            shirts, "Sky Blue Oxford Shirt",
+            "Crisp breathable cotton button-down Oxford shirt tailored for smart-casual wear.",
+            "16.00", "21.00", 24, 4.9, 84, "assets/images/prod_shirt.jpg",
+            "S,M,L,XL,XXL", "Sky Blue:#93C5FD,White:#F9FAFB", true
+        );
+        Product p26 = createProduct(
+            skirts, "Blush Pleated Tennis Skirt",
+            "Chic high-waist pastel-pink knife-pleated mini skirt with hidden side zip.",
+            "14.00", "18.00", 22, 4.9, 97, "assets/images/prod_skirt.jpg",
+            "XS,S,M,L", "Pastel Pink:#F9A8D4,White:#F9FAFB", true
+        );
+        Product p27 = createProduct(
+            activewear, "Pro Flex Track Jacket",
+            "Breathable four-way stretch charcoal zip track jacket built for training and street style.",
+            "21.00", "27.00", 22, 4.9, 78, "assets/images/prod_activewear.jpg",
+            "S,M,L,XL,XXL", "Charcoal:#27272A,Black:#18181B", true
+        );
+        Product p28 = createProduct(
+            jewelry, "Rose Gold Pendant Necklace",
+            "Dainty 18k rose-gold plated chain necklace with minimalist luminous pendant.",
+            "12.00", "16.00", 25, 4.9, 89, "assets/images/prod_jewelry.jpg",
+            "One Size", "Rose Gold:#E11D48,Gold:#D97706", true
+        );
+        Product p29 = createProduct(
+            belts, "Classic Matte Leather Belt",
+            "Full-grain matte black leather belt with brushed silver rectangular buckle.",
+            "9.00", "12.00", 25, 4.8, 67, "assets/images/prod_belt.jpg",
+            "S,M,L,XL", "Black:#18181B,Brown:#78350F", true
+        );
+        Product p30 = createProduct(
+            socks, "PN Striped Crew Socks",
+            "Cushioned combed-cotton ribbed crew socks with signature blush-pink cuff stripes.",
+            "4.50", "6.00", 25, 4.9, 118, "assets/images/prod_socks.jpg",
+            "One Size", "White/Pink:#FBCFE8,White:#FFFFFF", true
+        );
 
-        productRepository.saveAll(List.of(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21, p22, p23, p24));
+        productRepository.saveAll(List.of(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21, p22, p23, p24, p25, p26, p27, p28, p29, p30));
 
         User defaultUser = userRepository.save(new User(
             "Von Panha",
