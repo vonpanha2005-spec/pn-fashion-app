@@ -15,6 +15,8 @@ class PnStore extends ChangeNotifier {
   String userRole = 'USER'; // 'USER' or 'ADMIN'
   bool isLoggedIn = false;
   bool backendConnected = false;
+  bool _readyToPersist = false;
+  bool _hasLocalStoreData = false;
 
   bool get isAdmin => userRole == 'ADMIN';
 
@@ -96,8 +98,23 @@ class PnStore extends ChangeNotifier {
 
   PnStore() {
     _seedInitialData();
-    _restoreSession();
-    syncWithBackend();
+    _initPersistenceAndSync();
+  }
+
+  Future<void> _initPersistenceAndSync() async {
+    await _restoreSession();
+    await _restoreStoreData();
+    _readyToPersist = true;
+    notifyListeners();
+    await syncWithBackend();
+  }
+
+  @override
+  void notifyListeners() {
+    super.notifyListeners();
+    if (_readyToPersist) {
+      _persistStoreData();
+    }
   }
 
   Future<void> _restoreSession() async {
@@ -167,6 +184,256 @@ class PnStore extends ChangeNotifier {
   void _clearPersistedSession() {
     _sessionChannel.invokeMethod('clearSession').catchError((_) => null);
   }
+
+  Future<void> _restoreStoreData() async {
+    try {
+      final raw = await _sessionChannel.invokeMethod<String>('loadStoreData', {'key': 'pn_store_v1'});
+      if (raw == null || raw.isEmpty) return;
+      final map = jsonDecode(raw);
+      if (map is! Map<String, dynamic>) return;
+
+      if (map['categories'] is List) {
+        final list = (map['categories'] as List).whereType<Map<String, dynamic>>().map((c) {
+          return CategoryModel(
+            id: (c['id'] as num).toInt(),
+            name: c['name'] as String? ?? 'Category',
+            shortHomeName: c['shortHomeName'] as String? ?? 'Item',
+            iconAsset: c['iconAsset'] as String? ?? 'assets/images/cat_tshirt.png',
+            itemCount: (c['itemCount'] as num?)?.toInt() ?? 0,
+            group: c['group'] as String? ?? 'Men',
+          );
+        }).toList();
+        if (list.isNotEmpty) categories = list;
+      }
+
+      if (map['products'] is List) {
+        final list = (map['products'] as List).whereType<Map<String, dynamic>>().map(_productFromMap).toList();
+        if (list.isNotEmpty) products = list;
+      }
+
+      if (map['promotions'] is List) {
+        promotions = (map['promotions'] as List).whereType<Map<String, dynamic>>().map((p) {
+          return PromotionModel(
+            id: (p['id'] as num).toInt(),
+            title: p['title'] as String? ?? '',
+            subtitle: p['subtitle'] as String? ?? '',
+            code: p['code'] as String? ?? 'PN10',
+            discountPercent: (p['discountPercent'] as num?)?.toInt() ?? 10,
+            imageAsset: p['imageAsset'] as String? ?? 'assets/images/hero_banner.png',
+            isActive: p['isActive'] as bool? ?? true,
+          );
+        }).toList();
+      }
+
+      if (map['introSlides'] is List) {
+        final list = (map['introSlides'] as List).whereType<Map<String, dynamic>>().map(_slideFromMap).toList();
+        if (list.isNotEmpty) introSlides = list;
+      }
+
+      if (map['homeBanners'] is List) {
+        final list = (map['homeBanners'] as List).whereType<Map<String, dynamic>>().map(_slideFromMap).toList();
+        if (list.isNotEmpty) homeBanners = list;
+      }
+
+      if (map['wishlistIds'] is List) {
+        wishlistIds
+          ..clear()
+          ..addAll((map['wishlistIds'] as List).whereType<num>().map((n) => n.toInt()));
+      }
+
+      if (map['addresses'] is List) {
+        final list = (map['addresses'] as List).whereType<Map<String, dynamic>>().map((a) {
+          return AddressModel(
+            id: (a['id'] as num).toInt(),
+            fullName: a['fullName'] as String? ?? userName,
+            phone: a['phone'] as String? ?? '+855 12 345 678',
+            address: a['address'] as String? ?? '',
+            isDefault: a['isDefault'] as bool? ?? false,
+          );
+        }).toList();
+        if (list.isNotEmpty) addresses = list;
+      }
+
+      if (map['orders'] is List) {
+        orders = (map['orders'] as List).whereType<Map<String, dynamic>>().map((o) {
+          final rawItems = (o['items'] is List) ? (o['items'] as List).whereType<Map<String, dynamic>>() : const <Map<String, dynamic>>[];
+          final lineItems = rawItems.map((it) {
+            final prodMap = it['product'];
+            final prod = prodMap is Map<String, dynamic>
+                ? _productFromMap(prodMap)
+                : products.first;
+            return OrderLineItem(
+              product: prod,
+              selectedSize: it['selectedSize'] as String? ?? 'L',
+              selectedColor: it['selectedColor'] as String? ?? 'Black',
+              quantity: (it['quantity'] as num?)?.toInt() ?? 1,
+              unitPrice: (it['unitPrice'] as num?)?.toDouble() ?? prod.price,
+            );
+          }).toList();
+          return OrderEntry(
+            id: (o['id'] as num).toInt(),
+            orderCode: o['orderCode'] as String? ?? '#PN20260000',
+            dateText: o['dateText'] as String? ?? '',
+            status: o['status'] as String? ?? 'Pending',
+            subtotal: (o['subtotal'] as num?)?.toDouble() ?? 0.0,
+            shippingFee: (o['shippingFee'] as num?)?.toDouble() ?? 0.0,
+            totalAmount: (o['totalAmount'] as num?)?.toDouble() ?? 0.0,
+            paymentMethod: o['paymentMethod'] as String? ?? 'ABA Pay',
+            shippingAddress: o['shippingAddress'] as String? ?? '',
+            items: lineItems,
+            extraCountDisplay: (o['extraCountDisplay'] as num?)?.toInt() ?? 0,
+          );
+        }).toList();
+      }
+
+      _nextCategoryId = (map['nextCategoryId'] as num?)?.toInt() ?? _nextCategoryId;
+      _nextProductId = (map['nextProductId'] as num?)?.toInt() ?? _nextProductId;
+      _nextPromotionId = (map['nextPromotionId'] as num?)?.toInt() ?? _nextPromotionId;
+      _nextSlideId = (map['nextSlideId'] as num?)?.toInt() ?? _nextSlideId;
+      _nextOrderId = (map['nextOrderId'] as num?)?.toInt() ?? _nextOrderId;
+      _hasLocalStoreData = true;
+    } catch (_) {
+      // Safe fallback to seeded defaults
+    }
+  }
+
+  void _persistStoreData() {
+    try {
+      final payload = {
+        'categories': categories
+            .map((c) => {
+                  'id': c.id,
+                  'name': c.name,
+                  'shortHomeName': c.shortHomeName,
+                  'iconAsset': c.iconAsset,
+                  'itemCount': c.itemCount,
+                  'group': c.group,
+                })
+            .toList(),
+        'products': products.map(_productToMap).toList(),
+        'promotions': promotions
+            .map((p) => {
+                  'id': p.id,
+                  'title': p.title,
+                  'subtitle': p.subtitle,
+                  'code': p.code,
+                  'discountPercent': p.discountPercent,
+                  'imageAsset': p.imageAsset,
+                  'isActive': p.isActive,
+                })
+            .toList(),
+        'introSlides': introSlides.map(_slideToMap).toList(),
+        'homeBanners': homeBanners.map(_slideToMap).toList(),
+        'wishlistIds': wishlistIds.toList(),
+        'addresses': addresses
+            .map((a) => {
+                  'id': a.id,
+                  'fullName': a.fullName,
+                  'phone': a.phone,
+                  'address': a.address,
+                  'isDefault': a.isDefault,
+                })
+            .toList(),
+        'orders': orders
+            .map((o) => {
+                  'id': o.id,
+                  'orderCode': o.orderCode,
+                  'dateText': o.dateText,
+                  'status': o.status,
+                  'subtotal': o.subtotal,
+                  'shippingFee': o.shippingFee,
+                  'totalAmount': o.totalAmount,
+                  'paymentMethod': o.paymentMethod,
+                  'shippingAddress': o.shippingAddress,
+                  'extraCountDisplay': o.extraCountDisplay,
+                  'items': o.items
+                      .map((it) => {
+                            'product': _productToMap(it.product),
+                            'selectedSize': it.selectedSize,
+                            'selectedColor': it.selectedColor,
+                            'quantity': it.quantity,
+                            'unitPrice': it.unitPrice,
+                          })
+                      .toList(),
+                })
+            .toList(),
+        'nextCategoryId': _nextCategoryId,
+        'nextProductId': _nextProductId,
+        'nextPromotionId': _nextPromotionId,
+        'nextSlideId': _nextSlideId,
+        'nextOrderId': _nextOrderId,
+      };
+      _sessionChannel.invokeMethod('saveStoreData', {
+        'key': 'pn_store_v1',
+        'json': jsonEncode(payload),
+      }).catchError((_) => null);
+    } catch (_) {}
+  }
+
+  Map<String, dynamic> _productToMap(ProductModel p) => {
+        'id': p.id,
+        'categoryId': p.categoryId,
+        'categoryName': p.categoryName,
+        'name': p.name,
+        'description': p.description,
+        'price': p.price,
+        'originalPrice': p.originalPrice,
+        'discountPercent': p.discountPercent,
+        'rating': p.rating,
+        'reviewCount': p.reviewCount,
+        'imageAsset': p.imageAsset,
+        'sizes': p.sizes,
+        'colors': p.colors.map((c) => {'name': c.name, 'argb': c.color.toARGB32()}).toList(),
+        'isPopular': p.isPopular,
+        'gender': p.gender,
+      };
+
+  ProductModel _productFromMap(Map<String, dynamic> m) {
+    final rawColors = m['colors'];
+    final parsedColors = (rawColors is List)
+        ? rawColors.whereType<Map<String, dynamic>>().map((c) {
+            return ColorSwatchOption(
+              name: c['name'] as String? ?? 'Black',
+              color: Color((c['argb'] as num?)?.toInt() ?? 0xFF18181B),
+            );
+          }).toList()
+        : const [ColorSwatchOption(name: 'Black', color: Color(0xFF18181B))];
+    return ProductModel(
+      id: (m['id'] as num).toInt(),
+      categoryId: (m['categoryId'] as num?)?.toInt() ?? 1,
+      categoryName: m['categoryName'] as String? ?? 'T-Shirts',
+      name: m['name'] as String? ?? 'Product',
+      description: m['description'] as String? ?? '',
+      price: (m['price'] as num?)?.toDouble() ?? 10.0,
+      originalPrice: (m['originalPrice'] as num?)?.toDouble() ?? 12.0,
+      discountPercent: (m['discountPercent'] as num?)?.toInt() ?? 0,
+      rating: (m['rating'] as num?)?.toDouble() ?? 4.8,
+      reviewCount: (m['reviewCount'] as num?)?.toInt() ?? 10,
+      imageAsset: m['imageAsset'] as String? ?? 'assets/images/prod_la.png',
+      sizes: (m['sizes'] is List) ? (m['sizes'] as List).map((e) => e.toString()).toList() : const ['S', 'M', 'L', 'XL'],
+      colors: parsedColors.isEmpty ? const [ColorSwatchOption(name: 'Black', color: Color(0xFF18181B))] : parsedColors,
+      isPopular: m['isPopular'] as bool? ?? false,
+      gender: m['gender'] as String? ?? 'Unisex',
+    );
+  }
+
+  Map<String, dynamic> _slideToMap(SlideBannerModel s) => {
+        'id': s.id,
+        'tag': s.tag,
+        'title': s.title,
+        'subtitle': s.subtitle,
+        'imageAsset': s.imageAsset,
+        'isFullImage': s.isFullImage,
+      };
+
+  SlideBannerModel _slideFromMap(Map<String, dynamic> m) => SlideBannerModel(
+        id: (m['id'] as num).toInt(),
+        tag: m['tag'] as String? ?? '',
+        title: m['title'] as String? ?? '',
+        subtitle: m['subtitle'] as String? ?? '',
+        imageAsset: m['imageAsset'] as String? ?? 'assets/images/hero_banner.png',
+        isFullImage: m['isFullImage'] as bool? ?? false,
+      );
 
   void _seedInitialData() {
     categories = [
@@ -1234,9 +1501,26 @@ class PnStore extends ChangeNotifier {
   // --- Actions with Live Spring Boot REST Sync ---
   Future<void> syncWithBackend() async {
     try {
-      final res = await _httpJson('GET', '/products');
-      if (res is List && res.isNotEmpty) {
+      final prodRes = await _httpJson('GET', '/products');
+      if (prodRes is List && prodRes.isNotEmpty) {
         backendConnected = true;
+        // If no local edits exist yet, also sync promotions from PostgreSQL
+        if (!_hasLocalStoreData) {
+          final promoRes = await _httpJson('GET', '/promotions');
+          if (promoRes is List && promoRes.isNotEmpty) {
+            promotions = promoRes.whereType<Map<String, dynamic>>().map((p) {
+              return PromotionModel(
+                id: (p['id'] as num?)?.toInt() ?? _nextPromotionId++,
+                title: p['title'] as String? ?? '',
+                subtitle: p['subtitle'] as String? ?? '',
+                code: p['code'] as String? ?? 'PN10',
+                discountPercent: (p['discountPercent'] as num?)?.toInt() ?? 10,
+                imageAsset: p['bannerImageUrl'] as String? ?? 'assets/images/hero_banner.png',
+                isActive: p['active'] as bool? ?? true,
+              );
+            }).toList();
+          }
+        }
         notifyListeners();
       }
     } catch (_) {

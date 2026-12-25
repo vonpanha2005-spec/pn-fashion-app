@@ -107,6 +107,17 @@ class MainActivity : FlutterActivity() {
                         val json = prefs.getString("accounts_json", null)
                         result.success(json)
                     }
+                    "saveStoreData" -> {
+                        val key = call.argument<String>("key") ?: "pn_store_v1"
+                        val json = call.argument<String>("json") ?: "{}"
+                        prefs.edit().putString(key, json).apply()
+                        result.success(true)
+                    }
+                    "loadStoreData" -> {
+                        val key = call.argument<String>("key") ?: "pn_store_v1"
+                        val json = prefs.getString(key, null)
+                        result.success(json)
+                    }
                     else -> result.notImplemented()
                 }
             }
